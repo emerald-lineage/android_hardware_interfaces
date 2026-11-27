@@ -31,6 +31,16 @@ aidl_interface {
             version: "1",
             imports: [],
         },
+        // emerald: стоковый vendor 305 (HyperOS 3, Android 16) собран против camera.common-V2:
+        // libmtkcam_hal_aidl_common.so требует android.hardware.camera.common-V2-ndk.so. В AOSP
+        // V2 не заморожен, и в release-конфигурации soong не делает vendor-вариант незамороженной
+        // версии — библиотека не попадает в /vendor, камера не грузится (B20 в backlog).
+        // Стоковая V2-библиотека побайтово равна V1 (отличается только SONAME), поэтому V2
+        // заморожен без изменений API: зеркало aidl_api/…/current и hash_gen с версией «1».
+        {
+            version: "2",
+            imports: [],
+        },
     ],
 
 }
