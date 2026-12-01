@@ -73,6 +73,11 @@ cc_library_static {
     defaults: ["android.hardware.wifi-service-cppflags-defaults"],
     proprietary: true,
     compile_multilib: "first",
+    // emerald (задача 55): статическая часть сервиса линкует vendor-варианты libwifi-hal и
+    // libwifi-system-iface, которые в форке frameworks/opt/net/wifi выключены/убраны. Потребители
+    // модуля — только выключенные -service, -lazy и тесты, поэтому выключаем и его: иначе Soong
+    // упадёт на анализе с «depends on disabled module» (strictVisitDeps).
+    enabled: false,
     cppflags: [
         "-Wall",
         "-Werror",
@@ -120,12 +125,21 @@ vintf_fragment {
     name: "android.hardware.wifi-service.xml",
     src: "android.hardware.wifi-service.xml",
     vendor: true,
+    // emerald (задача 55): Wi-Fi HAL — стоковый MTK AIDL V3. Платформенный сервис AIDL V4 со своей
+    // libwifi-hal.so (заглушка 33 552 Б) не поднимает MTK-драйвер: "Can not initialize the vendor
+    // function pointer table", wlan0 не появляется. Бинарник, rc и этот фрагмент (версия 3) приходят
+    // блобами из стока 305 (device/xiaomi/emerald/vendor-blobs/list.py). Правило установки пишется для
+    // каждого ВКЛЮЧЁННОГО модуля soong (docs/workflow.md:286), поэтому модуль выключен — иначе kati
+    // встанет на дубле пути.
+    enabled: false,
 }
 
 cc_binary {
     name: "android.hardware.wifi-service",
     relative_install_path: "hw",
     proprietary: true,
+    // emerald: см. vintf_fragment выше — путь занят стоковым бинарником из блобов.
+    enabled: false,
     cppflags: [
         "-Wall",
         "-Werror",
@@ -155,6 +169,9 @@ cc_binary {
     cflags: ["-DLAZY_SERVICE"],
     relative_install_path: "hw",
     proprietary: true,
+    // emerald: путь /vendor/bin/hw/android.hardware.wifi-service-lazy занят стоковым MTK-бинарником
+    // AIDL V3 из блобов (задача 55).
+    enabled: false,
     cppflags: [
         "-Wall",
         "-Werror",
@@ -182,6 +199,9 @@ cc_test {
     name: "android.hardware.wifi-service-tests",
     proprietary: true,
     compile_multilib: "first",
+    // emerald: тесты линкуют libwifi-hal / libwifi-system-iface, у которых в этой сборке нет
+    // vendor-варианта (см. форк frameworks/opt/net/wifi). На устройство тесты не ставятся.
+    enabled: false,
     cppflags: [
         "-Wall",
         "-Werror",

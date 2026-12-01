@@ -24,6 +24,16 @@ apex {
     updatable: false,
     vendor: true,
 
+    // emerald (задача 55): APEX собирает ровно тот платформенный AIDL V4-сервис
+    // (android.hardware.wifi-service) и его библиотеки, которые у нас заменены стоковым MTK
+    // AIDL V3 из блобов. Сервис и библиотеки выключены в aidl/default/Android.bp и
+    // frameworks/opt/net/wifi, а включённый APEX — обычная soong-зависимость: он упал бы на
+    // анализе с «depends on disabled module» (проверено по исходникам soong: apex/apex_test.go,
+    // TestErrorsIfDepsAreNotEnabled). В продукты emerald этот APEX не входит и в образе его нет
+    // (из wifi-APEX в out/target/product/emerald/system/apex только com.android.wifi.capex), поэтому
+    // выключаем его вместе с сервисом, который он упаковывает.
+    enabled: false,
+
     binaries: [
         "android.hardware.wifi-service",
     ],
