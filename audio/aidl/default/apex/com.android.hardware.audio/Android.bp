@@ -10,6 +10,11 @@ package {
 
 apex {
     name: "com.android.hardware.audio",
+    // emerald (B22, 03.12): APEX платформенного AIDL-HAL звука не собираем — звук у нас стоковый MTK
+    // (см. список в parent-каталоге). Его библиотеки эффектов выключены и приходят блобами, а soong
+    // проверяет зависимости включённых модулей даже вне PRODUCT_PACKAGES: прогон 03.12 22:23 упал на
+    // «module "com.android.hardware.audio" ... depends on disabled module "libvirtualizersw"».
+    enabled: false,
     manifest: "manifest.json",
     file_contexts: "file_contexts",
     key: "com.android.hardware.key",
