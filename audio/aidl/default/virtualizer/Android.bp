@@ -26,6 +26,13 @@ package {
 
 cc_library_shared {
     name: "libvirtualizersw",
+    // emerald (B22, 03.12): путь /vendor/lib*/soundfx/libvirtualizersw.so занимает стоковая
+    // библиотека из блобов (device/xiaomi/emerald/vendor-blobs/list.py). Стоковый MTK effect-HAL —
+    // AIDL V3, и стоковые библиотеки собраны под V3; платформенная V4-сборка с V3-сервисом
+    // несовместима (в V4 у Range появился EraserRange, дескриптор читается не по той раскладке).
+    // Правило установки пишется для каждого включённого модуля soong — без выключения kati встанет
+    // на дубле пути.
+    enabled: false,
     defaults: [
         "aidlaudioeffectservice_defaults",
     ],
